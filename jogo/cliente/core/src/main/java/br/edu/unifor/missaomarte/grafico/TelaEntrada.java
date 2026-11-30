@@ -60,8 +60,8 @@ public class TelaEntrada extends TelaBase {
         adicionarBotao(x, altura() - 210f, 600f, 50f, "Usuário", () -> editar(Campo.USUARIO));
         adicionarBotao(x, altura() - 280f, 600f, 50f, "Senha", () -> editar(Campo.SENHA));
         adicionarBotao(x, altura() - 360f, 600f, 46f, "Alternar: entrar / criar conta (F2)", this::alternarModo);
-        adicionarBotao(x, 60f, 280f, 56f, "Voltar", this::voltar);
-        adicionarBotao(x + 320f, 60f, 280f, 56f, "Confirmar", this::confirmar);
+        adicionarBotao(x, 50f, 280f, 56f, "Voltar", this::voltar);
+        adicionarBotao(x + 320f, 50f, 280f, 56f, "Confirmar", this::confirmar);
     }
 
     private void alternarModo() {
@@ -166,8 +166,8 @@ public class TelaEntrada extends TelaBase {
             textoCentralizado("Usuário: 3 a 30 letras, números, ponto, hífen ou _.  Senha: 6 a 72 caracteres.",
                     altura() - 400f);
         }
-        textoCentralizado(mensagem, 170f);
-        textoCentralizado("TAB troca o campo   F2 entrar/criar   ENTER confirma   ESC volta", 140f);
+        textoCentralizado(mensagem, 195f);
+        textoCentralizado("TAB troca o campo   F2 entrar/criar   ENTER confirma   ESC volta", 155f);
         jogo.getBatch().end();
     }
 

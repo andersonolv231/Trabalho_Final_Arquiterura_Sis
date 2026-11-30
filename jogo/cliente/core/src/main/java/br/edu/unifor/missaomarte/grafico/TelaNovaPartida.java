@@ -26,6 +26,17 @@ public class TelaNovaPartida extends TelaBase {
         }
     };
 
+    /**
+     * Layout calculado para a menor altura do viewport (640): as linhas descem a
+     * partir do topo com passo fixo e terminam acima do rodapé (dica e botões),
+     * então nada se sobrepõe em janela, tela cheia ou celular.
+     */
+    private static final float PASSO = 70f;
+
+    private float linha(int indice) {
+        return altura() - 150f - indice * PASSO;
+    }
+
     public TelaNovaPartida(MissaoMarteJogo jogo) {
         this(jogo, new FormularioNovaPartida());
     }
@@ -55,18 +66,14 @@ public class TelaNovaPartida extends TelaBase {
     protected void reposicionarBotoes() {
         botoes.clear();
         float centro = largura() / 2f;
-        float y = altura() - 200f;
         if (!formulario.isNomeFixo()) {
-            adicionarBotao(centro + 160f, y - 16f, 150f, 46f, "Editar", this::pedirNome);
+            adicionarBotao(centro + 160f, linha(0) - 16f, 150f, 46f, "Editar", this::pedirNome);
         }
-        y -= 80f;
-        adicionarBotao(centro - 310f, y - 16f, 60f, 46f, "<", formulario::dificuldadeAnterior);
-        adicionarBotao(centro + 250f, y - 16f, 60f, 46f, ">", formulario::proximaDificuldade);
-        y -= 80f;
-        adicionarBotao(centro - 310f, y - 16f, 60f, 46f, "-", formulario::diminuirMapa);
-        adicionarBotao(centro + 250f, y - 16f, 60f, 46f, "+", formulario::aumentarMapa);
-        y -= 80f;
-        adicionarBotao(centro - 310f, y - 16f, 620f, 46f, "Alternar modo", formulario::alternarModo);
+        adicionarBotao(centro - 310f, linha(1) - 16f, 60f, 46f, "<", formulario::dificuldadeAnterior);
+        adicionarBotao(centro + 250f, linha(1) - 16f, 60f, 46f, ">", formulario::proximaDificuldade);
+        adicionarBotao(centro - 310f, linha(2) - 16f, 60f, 46f, "-", formulario::diminuirMapa);
+        adicionarBotao(centro + 250f, linha(2) - 16f, 60f, 46f, "+", formulario::aumentarMapa);
+        adicionarBotao(centro - 310f, linha(3) - 16f, 620f, 46f, "Alternar modo", formulario::alternarModo);
         adicionarBotao(centro - 310f, 50f, 280f, 56f, "Voltar", this::voltar);
         adicionarBotao(centro + 30f, 50f, 280f, 56f, "Iniciar missão", this::iniciar);
     }
@@ -125,22 +132,18 @@ public class TelaNovaPartida extends TelaBase {
     @Override
     protected void desenhar(float delta) {
         float centro = largura() / 2f;
-        float y = altura() - 200f;
         jogo.getBatch().begin();
         textoCentralizado("NOVA PARTIDA", altura() - 60f);
         String nome = formulario.getNome().isEmpty() && !formulario.isNomeFixo()
                 ? "(digite seu nome)" : formulario.getNome();
         boolean cursor = !formulario.isNomeFixo() && (System.currentTimeMillis() / 500) % 2 == 0;
-        texto("Piloto: " + nome + (cursor ? "_" : ""), centro - 310f, y + 14f);
-        y -= 80f;
-        texto("Dificuldade: " + formulario.getDificuldade(), centro - 230f, y + 14f);
-        y -= 80f;
+        texto("Piloto: " + nome + (cursor ? "_" : ""), centro - 310f, linha(0) + 14f);
+        texto("Dificuldade: " + formulario.getDificuldade(), centro - 230f, linha(1) + 14f);
         texto("Mapa: " + formulario.getTamanhoMapa() + "  (de -" + formulario.getTamanhoMapa() + " a +"
-                + formulario.getTamanhoMapa() + ", mínimo " + formulario.tamanhoMinimoMapa() + ")", centro - 230f, y + 14f);
-        y -= 80f;
-        y -= 50f;
-        texto("Modo: " + formulario.getModo() + (formulario.getModo() == ModoJogo.EXPEDICAO
-                ? "  -  células de combustível (F) no mapa" : "  -  o jogo original"), centro - 310f, y);
+                + formulario.getTamanhoMapa() + ", mínimo " + formulario.tamanhoMinimoMapa() + ")",
+                centro - 230f, linha(2) + 14f);
+        textoCentralizado("Modo: " + formulario.getModo() + (formulario.getModo() == ModoJogo.EXPEDICAO
+                ? "  -  células de combustível (F) no mapa" : "  -  o jogo original"), linha(3) - 34f);
         textoCentralizado("Setas: dificuldade e mapa   TAB: modo   ENTER: começar   ESC: voltar", 150f);
         jogo.getBatch().end();
     }
