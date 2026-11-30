@@ -11,8 +11,9 @@ public final class Lwjgl3Launcher {
 
     public static void main(String[] args) {
         Lwjgl3ApplicationConfiguration configuracao = new Lwjgl3ApplicationConfiguration();
-        configuracao.setTitle("Missao Marte Unifor");
-        configuracao.setWindowedMode(960, 720);
+        configuracao.setTitle("Missão Marte Unifor");
+        configuracao.setWindowedMode(1100, 760);
+        configuracao.setWindowSizeLimits(800, 560, -1, -1);
         configuracao.useVsync(true);
         configuracao.setForegroundFPS(60);
         new Lwjgl3Application(new MissaoMarteJogo(), configuracao);
