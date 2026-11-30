@@ -22,9 +22,9 @@ As fases 0, 1 e 2 ficam congeladas. Daqui em diante, o desenvolvimento acontece 
 
 ## Requisitos
 
-- JDK 17 ou superior (`java -version`). Não precisa instalar o Gradle: cada projeto tem o seu Gradle Wrapper (`gradlew`).
+- **JDK 17 ou 21** (`java -version`). O Gradle 8.7 do projeto **não roda no Java 22 ou mais novo** (erro `Unsupported class file major version`); se o padrão da máquina for mais novo, aponte `JAVA_HOME` para um JDK 17 ou 21. O código é compilado para Java 17 (`options.release = 17`) em qualquer caso. Não precisa instalar o Gradle: cada projeto tem o seu Gradle Wrapper (`gradlew`).
 - Placa de vídeo com OpenGL 2.0 ou superior, para rodar o cliente desktop.
-- Android SDK (plataforma 34), só para gerar o APK. Sem ele, o módulo `android` é ignorado e o desktop continua funcionando.
+- Android SDK (plataforma 34 e build-tools 34.0.0), só para gerar o APK. Informe o caminho em `jogo/cliente/local.properties` (`sdk.dir=...`) ou em `ANDROID_HOME`. Sem ele, o módulo `android` é ignorado e o desktop continua funcionando.
 - Nenhum banco para instalar: o servidor usa H2 em arquivo.
 
 ## Como executar (Windows, PowerShell ou Git Bash)
