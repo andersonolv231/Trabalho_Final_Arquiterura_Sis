@@ -1,5 +1,7 @@
 # Cliente — jogo gráfico (libGDX)
 
+Passo a passo para rodar no PC e instalar no celular: [docs/TUTORIAL.md](../../docs/TUTORIAL.md).
+
 | Módulo | Conteúdo |
 |---|---|
 | `dominio` | regras do jogo, as mesmas da Fase 2 (sem libGDX) |

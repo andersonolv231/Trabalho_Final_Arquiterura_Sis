@@ -29,6 +29,8 @@ As fases 0, 1 e 2 ficam congeladas. Daqui em diante, o desenvolvimento acontece 
 
 ## Como executar (Windows, PowerShell ou Git Bash)
 
+Comandos rápidos abaixo. O passo a passo completo para **PC e celular** (Windows e Linux, controles, conexão com o servidor e problemas comuns) está em **[docs/TUTORIAL.md](docs/TUTORIAL.md)**.
+
 ```powershell
 # Fase 0 — original
 cd fases\fase-0-original
@@ -53,13 +55,30 @@ cd jogo\servidor
 
 No Git Bash, use `./gradlew` em vez de `.\gradlew.bat`. Na primeira execução, o wrapper baixa o Gradle 8.7 e as bibliotecas, então leva alguns minutos.
 
+## Como jogar no celular (Android)
+
+Resumo (o passo a passo completo, com Windows e Linux, está no **[tutorial](docs/TUTORIAL.md#4-app-no-celular-android)**):
+
+1. Instale o Android SDK (Android Studio ou *command line tools*) e crie `jogo/cliente/local.properties` com `sdk.dir=...`.
+2. Gere o APK: `cd jogo\cliente` e `.\gradlew.bat :android:assembleDebug` (sai em `android/build/outputs/apk/debug/android-debug.apk`).
+3. Instale no celular: ligue a depuração USB e rode `adb install -r android/build/outputs/apk/debug/android-debug.apk`, ou envie o APK para o celular e abra o arquivo.
+4. Para usar o servidor, suba-o com `SERVER_ADDRESS=0.0.0.0` e, no app, menu **Servidor**, informe `http://IP_DO_COMPUTADOR:8080`. Se a rede isolar os aparelhos, use o roteador do celular ou o cabo (`adb reverse tcp:8080 tcp:8080` e `http://localhost:8080`).
+
+Sem servidor, o app funciona no modo convidado, com ranking local.
+
 ## Documentação
 
 | Documento | Conteúdo |
 |---|---|
+| [docs/TUTORIAL.md](docs/TUTORIAL.md) | **Como rodar e jogar no PC e no celular**, conectar ao servidor e resolver problemas comuns |
+| [docs/TESTES.md](docs/TESTES.md) | Resultados dos testes automatizados e manuais, evidências do Android e limitações |
 | [docs/GUIA-DA-EQUIPE.md](docs/GUIA-DA-EQUIPE.md) | Ponto de partida, divisão das partes, fluxo de trabalho no Git e Kanban |
 | [docs/ARQUITETURA.md](docs/ARQUITETURA.md) | Camadas, módulos, decisões técnicas e comparação antes/depois |
-| [docs/API.md](docs/API.md) | Endpoints do servidor (prontos e planejados), formato de erro e configuração |
+| [docs/FASES-03-04-TUTORIAL.md](docs/FASES-03-04-TUTORIAL.md) | libGDX: módulos, ciclo de vida, telas, recursos e animações |
+| [docs/FASES-05-06-CLIENTE.md](docs/FASES-05-06-CLIENTE.md) | Integração cliente-servidor, falhas tratadas e Android |
+| [docs/FASE-07-MELHORIA.md](docs/FASE-07-MELHORIA.md) | Melhoria livre: modo Expedição |
+| [docs/API.md](docs/API.md) | Endpoints do servidor, formato de erro e configuração |
+| [jogo/servidor/DEPLOY.md](jogo/servidor/DEPLOY.md) | Publicação do servidor: variáveis de ambiente, saúde e persistência |
 | [docs/kanban/](docs/kanban/) | Backlog de issues pronto para importar no GitHub Project |
 | [CLAUDE.md](CLAUDE.md) | Regras do projeto para quem usa IA (Claude, Copilot etc.) |
 | [docs/RETROSPECTIVA.md](docs/RETROSPECTIVA.md) | Modelo da retrospectiva da Sprint 5 |
