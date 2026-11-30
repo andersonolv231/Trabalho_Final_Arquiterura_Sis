@@ -92,7 +92,7 @@ Códigos de `erro`: `VALIDACAO` (inclusive parâmetros como `limite`), `CORPO_IN
 | `MISSAOMARTE_DADOS` | `./dados` | pasta do banco H2 (em arquivo) |
 | `MISSAOMARTE_TOKEN_VALIDADE_MINUTOS` | `120` | validade do token de login |
 
-No cliente, o endereço do servidor vem de `-Dmissaomarte.servidor=http://IP:8080` (desktop). No Android, deve ser configurável numa tela do jogo. Nenhum segredo fica no aplicativo.
+No cliente, o endereço do servidor vem de `-Dmissaomarte.servidor=http://IP:8080` (desktop) ou do menu **Servidor** do jogo (desktop e Android), que salva o endereço nas preferências do aparelho. Nenhum segredo fica no aplicativo.
 
 ## Limitação importante
 

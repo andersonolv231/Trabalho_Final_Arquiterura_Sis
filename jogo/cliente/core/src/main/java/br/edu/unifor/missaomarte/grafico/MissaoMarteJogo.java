@@ -4,8 +4,10 @@ import br.edu.unifor.missaomarte.model.Astronauta;
 import br.edu.unifor.missaomarte.model.Engenheiro;
 import br.edu.unifor.missaomarte.model.Professor;
 import br.edu.unifor.missaomarte.rede.ClienteRanking;
+import br.edu.unifor.missaomarte.rede.ConfiguracaoServidor;
 import br.edu.unifor.missaomarte.rede.ModoConvidado;
 import br.edu.unifor.missaomarte.repository.JsonRankingRepository;
+import br.edu.unifor.missaomarte.repository.RankingEmTexto;
 import br.edu.unifor.missaomarte.repository.RankingRepository;
 import br.edu.unifor.missaomarte.service.FabricaPassageiro;
 import br.edu.unifor.missaomarte.service.GeradorMissao;
@@ -36,6 +38,7 @@ public class MissaoMarteJogo extends Game {
     private ShapeRenderer formas;
     private BitmapFont fonte;
     private Recursos recursos;
+    private PreferenciasDoJogo preferencias;
     private JogoService jogoService;
 
     public MissaoMarteJogo() {
@@ -54,6 +57,8 @@ public class MissaoMarteJogo extends Game {
         fonte.getData().setScale(1.4f);
         fonte.setUseIntegerPositions(false);
         recursos = new Recursos();
+        preferencias = new PreferenciasDoJogo(Gdx.app.getPreferences("missao-marte-unifor"));
+        aplicarServidorSalvo();
 
         Random random = criarRandom();
         jogoService = new JogoService(criarRanking(), new GeradorMissao(tiposPassageiro(), random), random);
@@ -61,9 +66,31 @@ public class MissaoMarteJogo extends Game {
         setScreen(new TelaMenu(this));
     }
 
-    /** Ranking local do modo convidado, em JSON na pasta de trabalho (desktop) ou na pasta do app. */
+    /**
+     * Ranking local do modo convidado: no desktop, o mesmo arquivo JSON de antes;
+     * no Android, as preferências do app ({@code Files.readString} não existe antes do Android 13).
+     */
     protected RankingRepository criarRanking() {
+        if (Gdx.app.getType() == ApplicationType.Android) {
+            return new RankingEmTexto(preferencias.armazemDoRanking());
+        }
         return new JsonRankingRepository(Gdx.files.local(ARQUIVO_RANKING).file().toPath());
+    }
+
+    /**
+     * O endereço salvo na tela "Servidor" vale mais que o padrão do launcher,
+     * mas não que um {@code -Dmissaomarte.servidor} passado explicitamente.
+     */
+    private void aplicarServidorSalvo() {
+        String salvo = preferencias.enderecoServidor();
+        if (salvo == null || System.getProperty(ConfiguracaoServidor.PROPRIEDADE) != null) {
+            return;
+        }
+        try {
+            clienteRanking.alterarServidor(new ConfiguracaoServidor(salvo));
+        } catch (IllegalArgumentException invalido) {
+            preferencias.esquecerEnderecoServidor();
+        }
     }
 
     public void trocarTela(Screen novaTela) {
@@ -102,6 +129,10 @@ public class MissaoMarteJogo extends Game {
 
     public BitmapFont getFonte() {
         return fonte;
+    }
+
+    public PreferenciasDoJogo getPreferencias() {
+        return preferencias;
     }
 
     public Recursos getRecursos() {

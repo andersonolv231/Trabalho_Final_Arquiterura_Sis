@@ -5,6 +5,7 @@ import br.edu.unifor.missaomarte.model.EntidadeMapa;
 import br.edu.unifor.missaomarte.model.Mapa;
 import br.edu.unifor.missaomarte.model.Missao;
 import br.edu.unifor.missaomarte.model.ModoJogo;
+import br.edu.unifor.missaomarte.rede.PartidaConcluida;
 import br.edu.unifor.missaomarte.rede.Resposta;
 import br.edu.unifor.missaomarte.service.Comando;
 import br.edu.unifor.missaomarte.service.EstadoPartida;
@@ -38,6 +39,7 @@ public class TelaPartida extends TelaBase {
     private static final float MARGEM = 20f;
     private static final float LARGURA_LEGENDA = 250f;
     private static final float DURACAO_PISCADA = 0.4f;
+    private static final float LARGURA_CONTROLES = 240f;
     private static final String CONTROLES = "WASD/setas movem, C ou espaço embarca, Q aborta, M liga/desliga o som";
     private static final Map<Character, Color> CORES = Map.of(
             '@', Color.CYAN,
@@ -56,11 +58,15 @@ public class TelaPartida extends TelaBase {
     private boolean resultadoRegistrado;
     private float piscada;
     private float tempo;
+    private boolean enviando;
+    private boolean envioFalhou;
+    private String situacaoEnvio = "";
+    private boolean confirmandoAbortar;
 
     public TelaPartida(MissaoMarteJogo jogo, Partida partida) {
         super(jogo);
         this.partida = partida;
-        this.mensagem = CONTROLES;
+        this.mensagem = controles();
     }
 
     @Override
@@ -68,7 +74,10 @@ public class TelaPartida extends TelaBase {
         tempo += delta;
         piscada = Math.max(0f, piscada - delta);
         if (!partida.emAndamento()) {
-            if (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.ESCAPE)) {
+            if (envioFalhou && Gdx.input.isKeyJustPressed(Keys.R)) {
+                enviarAoServidor();
+            }
+            if (!enviando && (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.ESCAPE))) {
                 return voltarAoMenu();
             }
             return false;
@@ -80,14 +89,21 @@ public class TelaPartida extends TelaBase {
         return false;
     }
 
+    private String controles() {
+        return jogo.isModoToque() ? "Use o direcional e Embarcar. Leve todos à plataforma L." : CONTROLES;
+    }
+
     /** Ponto único por onde passam teclado e botões de toque. */
     protected void executar(Comando comando) {
         if (!partida.emAndamento()) {
             return;
         }
+        if (comando != Comando.ABORTAR) {
+            confirmandoAbortar = false;
+        }
         ResultadoTurno resultado = partida.executar(comando);
         String descricao = MensagensTurno.descrever(resultado);
-        mensagem = descricao.isEmpty() ? CONTROLES : descricao;
+        mensagem = descricao.isEmpty() ? controles() : descricao;
         for (Som som : SonsDoTurno.sons(resultado)) {
             jogo.getRecursos().tocar(som);
         }
@@ -99,9 +115,13 @@ public class TelaPartida extends TelaBase {
         }
     }
 
-    /** @return {@code true}: a tela foi trocada */
+    /** @return {@code true} se a tela foi trocada (enquanto o resultado é enviado, não volta) */
     protected boolean voltarAoMenu() {
-        jogo.trocarTela(new TelaMenu(jogo));
+        if (enviando) {
+            return false;
+        }
+        boolean sessaoPerdida = situacaoEnvio.contains("convidado");
+        jogo.trocarTela(new TelaMenu(jogo, sessaoPerdida ? situacaoEnvio : ""));
         return true;
     }
 
@@ -115,17 +135,53 @@ public class TelaPartida extends TelaBase {
     }
 
     /**
-     * O que acontece quando a partida termina. No modo convidado, grava a vitória
-     * no ranking local. A integração com o servidor sobrescreve este método.
+     * Fim da partida, como na versão-base: o convidado grava a vitória no ranking
+     * local; quem está logado envia vitória e derrota ao servidor (a partida
+     * abortada não é enviada).
      */
     protected void aoFinalizar() {
-        boolean entrouNoRanking = jogo.getJogoService().registrarResultado(partida);
-        if (entrouNoRanking) {
-            mensagem += " Você entrou no Top 5 local!";
+        if (!jogo.getClienteRanking().autenticado()) {
+            if (jogo.getJogoService().registrarResultado(partida)) {
+                mensagem += " Você entrou no Top 5 local!";
+            }
+            return;
         }
-        if (partida.getEstado() == EstadoPartida.VITORIA) {
-            jogo.getClienteRanking().enviarPartida(partida, new AvisoEnvio());
+        if (partida.getEstado() != EstadoPartida.ABORTADA) {
+            enviarAoServidor();
         }
+    }
+
+    /** Envio assíncrono: a tela continua desenhando enquanto espera; R tenta de novo se falhar. */
+    private void enviarAoServidor() {
+        if (enviando) {
+            return;
+        }
+        if (!jogo.getClienteRanking().autenticado()) {
+            envioFalhou = false;
+            situacaoEnvio = "Sessão expirada: você voltou ao modo convidado.";
+            return;
+        }
+        enviando = true;
+        envioFalhou = false;
+        situacaoEnvio = "Enviando o resultado ao servidor...";
+        jogo.getClienteRanking().enviarPartida(PartidaConcluida.de(partida), new Resposta<>() {
+            @Override
+            public void sucesso(Void valor) {
+                enviando = false;
+                situacaoEnvio = "Resultado enviado ao ranking global.";
+            }
+
+            @Override
+            public void falha(String motivo) {
+                enviando = false;
+                if (jogo.getClienteRanking().autenticado()) {
+                    envioFalhou = true;
+                    situacaoEnvio = "Não enviado: " + motivo + " (R tenta de novo)";
+                } else {
+                    situacaoEnvio = motivo + " Você voltou ao modo convidado.";
+                }
+            }
+        });
     }
 
     @Override
@@ -134,13 +190,46 @@ public class TelaPartida extends TelaBase {
         if (!partida.emAndamento()) {
             adicionarBotao((largura() - 300f) / 2f, altura() - ALTURA_HUD - 70f, 300f, 54f,
                     "Voltar ao menu", this::voltarAoMenu);
+            return;
         }
+        if (jogo.isModoToque()) {
+            adicionarControlesDeToque();
+        }
+    }
+
+    /**
+     * Controles por toque (Android, ou desktop com {@code -Dmissaomarte.toque=true}):
+     * um direcional, Embarcar e Abortar, na faixa direita da tela, com botões
+     * grandes o bastante para o dedo. Cada botão gera o mesmo {@link Comando} do teclado.
+     */
+    private void adicionarControlesDeToque() {
+        float lado = 72f;
+        float espaco = 6f;
+        float centroX = largura() - LARGURA_CONTROLES / 2f;
+        float baseY = MARGEM + 150f;
+        adicionarBotao(centroX - lado / 2f, baseY + lado + espaco, lado, lado, "^", () -> executar(Comando.CIMA));
+        adicionarBotao(centroX - lado / 2f, baseY - lado - espaco, lado, lado, "v", () -> executar(Comando.BAIXO));
+        adicionarBotao(centroX - lado * 1.5f - espaco, baseY, lado, lado, "<", () -> executar(Comando.ESQUERDA));
+        adicionarBotao(centroX + lado / 2f + espaco, baseY, lado, lado, ">", () -> executar(Comando.DIREITA));
+        adicionarBotao(centroX - 100f, baseY + 2 * lado + 30f, 200f, 64f, "Embarcar", () -> executar(Comando.EMBARCAR));
+        adicionarBotao(centroX - 100f, MARGEM, 200f, 50f, "Abortar", this::abortarPorToque);
+    }
+
+    /** Abortar pelo toque pede confirmação (um toque sem querer encerraria a partida). */
+    private void abortarPorToque() {
+        if (confirmandoAbortar) {
+            executar(Comando.ABORTAR);
+            return;
+        }
+        confirmandoAbortar = true;
+        mensagem = "Toque em Abortar de novo para confirmar.";
     }
 
     // ------------------------------------------------------------------ desenho
 
     protected float larguraLivreParaOMapa() {
-        return largura() - LARGURA_LEGENDA - 2 * MARGEM;
+        float controles = jogo.isModoToque() && partida.emAndamento() ? LARGURA_CONTROLES : 0f;
+        return largura() - LARGURA_LEGENDA - controles - 2 * MARGEM;
     }
 
     protected float alturaLivreParaOMapa() {
@@ -309,7 +398,8 @@ public class TelaPartida extends TelaBase {
                 partida.getMissao().getNave().getCapacidade(), modo), MARGEM, topo);
         texto(mensagem, MARGEM, topo - 32f);
         if (!partida.emAndamento()) {
-            texto("Resultado: " + descreverEstado(partida.getEstado()) + "   (ENTER ou o botão para voltar)",
+            String fim = "Resultado: " + descreverEstado(partida.getEstado());
+            texto(situacaoEnvio.isEmpty() ? fim + "   (ENTER ou o botão para voltar)" : fim + "   " + situacaoEnvio,
                     MARGEM, topo - 64f);
         }
         jogo.getBatch().end();
@@ -336,17 +426,5 @@ public class TelaPartida extends TelaBase {
         formas.rect(0, 0, largura(), altura());
         formas.end();
         Gdx.gl.glDisable(com.badlogic.gdx.graphics.GL20.GL_BLEND);
-    }
-
-    private static final class AvisoEnvio implements Resposta<Void> {
-        @Override
-        public void sucesso(Void valor) {
-            Gdx.app.log("MissaoMarte", "Partida enviada ao ranking global.");
-        }
-
-        @Override
-        public void falha(String motivo) {
-            Gdx.app.log("MissaoMarte", "Ranking global indisponível: " + motivo);
-        }
     }
 }

@@ -15,8 +15,8 @@ import java.util.Optional;
  */
 public class TelaMenu extends TelaBase {
     private static final float LARGURA_BOTAO = 420f;
-    private static final float ALTURA_BOTAO = 52f;
-    private static final float ESPACO = 14f;
+    private static final float ALTURA_BOTAO = 48f;
+    private static final float ESPACO = 10f;
     private static final int[] TECLAS = {Keys.NUM_1, Keys.NUM_2, Keys.NUM_3, Keys.NUM_4, Keys.NUM_5, Keys.NUM_6};
     private static final int[] TECLAS_NUMPAD = {Keys.NUMPAD_1, Keys.NUMPAD_2, Keys.NUMPAD_3, Keys.NUMPAD_4,
             Keys.NUMPAD_5, Keys.NUMPAD_6};
@@ -26,7 +26,13 @@ public class TelaMenu extends TelaBase {
     private boolean confirmandoLimpeza;
 
     public TelaMenu(MissaoMarteJogo jogo) {
+        this(jogo, "");
+    }
+
+    /** @param aviso mensagem mostrada no rodapé (por exemplo, "sessão expirada") */
+    public TelaMenu(MissaoMarteJogo jogo, String aviso) {
         super(jogo);
+        this.aviso = aviso;
     }
 
     /** Uma linha do menu. */
@@ -40,14 +46,32 @@ public class TelaMenu extends TelaBase {
         }
     }
 
+    /** Convidado e logado têm menus diferentes, como na versão-base. */
     protected List<Opcao> opcoes() {
         List<Opcao> lista = new ArrayList<>();
-        lista.add(new Opcao("Jogar", () -> jogo.trocarTela(new TelaNovaPartida(jogo))));
-        lista.add(new Opcao("Ranking local", () -> jogo.trocarTela(new TelaRanking(jogo))));
-        lista.add(new Opcao(confirmandoLimpeza ? "Confirmar: limpar ranking" : "Limpar ranking local",
-                this::limparRanking));
-        lista.add(new Opcao("Sair", () -> Gdx.app.exit()));
+        if (jogo.getClienteRanking().autenticado()) {
+            String conta = jogo.getClienteRanking().usuarioLogado();
+            lista.add(new Opcao("Jogar", () -> jogo.trocarTela(
+                    new TelaNovaPartida(jogo, new FormularioNovaPartida(conta)))));
+            lista.add(new Opcao("Ranking global", () -> jogo.trocarTela(new TelaRanking(jogo))));
+            lista.add(new Opcao("Meu histórico", () -> jogo.trocarTela(new TelaHistorico(jogo))));
+            lista.add(new Opcao("Sair da conta", this::sairDaConta));
+        } else {
+            lista.add(new Opcao("Jogar", () -> jogo.trocarTela(new TelaNovaPartida(jogo))));
+            lista.add(new Opcao("Ranking local", () -> jogo.trocarTela(new TelaRanking(jogo))));
+            lista.add(new Opcao(confirmandoLimpeza ? "Confirmar: limpar ranking" : "Limpar ranking local",
+                    this::limparRanking));
+            lista.add(new Opcao("Entrar ou criar conta", () -> jogo.trocarTela(new TelaEntrada(jogo))));
+        }
+        lista.add(new Opcao("Servidor", () -> jogo.trocarTela(new TelaServidor(jogo))));
+        lista.add(new Opcao("Sair do jogo", () -> Gdx.app.exit()));
         return lista;
+    }
+
+    private void sairDaConta() {
+        jogo.getClienteRanking().sair();
+        aviso = "Você saiu da conta. Modo convidado.";
+        reposicionarBotoes();
     }
 
     private void limparRanking() {
@@ -67,7 +91,7 @@ public class TelaMenu extends TelaBase {
         botoes.clear();
         opcoes = opcoes();
         float x = (largura() - LARGURA_BOTAO) / 2f;
-        float y = altura() - 230f;
+        float y = altura() - 210f;
         for (int i = 0; i < opcoes.size(); i++) {
             Opcao opcao = opcoes.get(i);
             adicionarBotao(x, y - i * (ALTURA_BOTAO + ESPACO), LARGURA_BOTAO, ALTURA_BOTAO,
@@ -95,10 +119,12 @@ public class TelaMenu extends TelaBase {
         jogo.getBatch().begin();
         textoCentralizado("MISSÃO MARTE UNIFOR", altura() - 60f);
         textoCentralizado(subtitulo(), altura() - 100f);
-        Optional<RankingEntry> recorde = jogo.getJogoService().recordeAtual();
-        textoCentralizado(recorde.map(r -> "Recorde local: " + r.getNomePiloto() + " - " + r.getPontuacao() + " pts")
-                .orElse("Nenhum recorde local ainda."), altura() - 140f);
-        textoCentralizado(aviso, 110f);
+        if (!jogo.getClienteRanking().autenticado()) {
+            Optional<RankingEntry> recorde = jogo.getJogoService().recordeAtual();
+            textoCentralizado(recorde.map(r -> "Recorde local: " + r.getNomePiloto() + " - " + r.getPontuacao()
+                    + " pts").orElse("Nenhum recorde local ainda."), altura() - 135f);
+        }
+        textoCentralizado(aviso, 100f);
         textoCentralizado("Som: " + (jogo.getRecursos().isSomLigado() ? "ligado" : "desligado")
                 + " (tecla M)    ESC sai do jogo", 60f);
         jogo.getBatch().end();
@@ -106,6 +132,9 @@ public class TelaMenu extends TelaBase {
 
     /** Linha abaixo do título. */
     protected String subtitulo() {
-        return "Modo convidado";
+        if (jogo.getClienteRanking().autenticado()) {
+            return "Conectado como " + jogo.getClienteRanking().usuarioLogado() + "  -  ranking global";
+        }
+        return "Modo convidado  -  ranking local";
     }
 }

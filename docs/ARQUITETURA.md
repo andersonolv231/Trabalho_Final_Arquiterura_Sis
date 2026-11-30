@@ -27,7 +27,7 @@ O cliente e o servidor são projetos independentes, cada um com o seu Gradle Wra
 | `repository` | Persistência do ranking local: `RankingRepository` (interface) e `JsonRankingRepository` | `model` |
 | `presentation` (só na Fase 2) | Console: `JogoConsole`, `Terminal`, `MapaRenderer` | todas as anteriores |
 | `grafico` (cliente) | Telas libGDX: desenho, HUD e tradução de teclas em `Comando` | `dominio` + libGDX |
-| `rede` (cliente) | Comunicação com o servidor, atrás da interface `ClienteRanking` | `dominio` + libGDX (`Gdx.net`) |
+| `rede` (cliente) | Comunicação com o servidor: `ClienteRanking` (interface), `ClienteRankingHttp` (lógica, sem libGDX), `TransporteHttp` (porta) e `TransporteGdx` (adaptador com `Gdx.net`) | `dominio`; só o `TransporteGdx` usa libGDX |
 
 ## Decisões
 
@@ -44,7 +44,7 @@ No template padrão da libGDX, as regras ficam no `core`, junto com a libGDX. Aq
 `MissaoMarteJogo` cria em `create()` e libera em `dispose()` os recursos compartilhados (`SpriteBatch`, `ShapeRenderer`, `BitmapFont`). `trocarTela` chama `dispose()` da tela anterior. Texturas e sons que forem adicionados devem seguir a mesma regra (o ideal é usar o `AssetManager`).
 
 ### D5. Cliente de rede atrás de uma interface (DIP)
-As telas usam `ClienteRanking`, nunca HTTP diretamente. `ModoConvidado` permite jogar sem servidor. A implementação real deve usar `Gdx.net.sendHttpRequest`, que é assíncrono e funciona no desktop e no Android, e devolver o resultado à tela com `Gdx.app.postRunnable`, para nunca bloquear a thread de renderização.
+As telas usam `ClienteRanking`, nunca HTTP diretamente. `ModoConvidado` permite jogar sem servidor. A implementação real (`ClienteRankingHttp`) envia pela porta `TransporteHttp`; o adaptador `TransporteGdx` usa `Gdx.net.sendHttpRequest`, que é assíncrono e funciona no desktop e no Android, e devolve o resultado à tela com `Gdx.app.postRunnable`, para nunca bloquear a thread de renderização. Nos testes, um transporte falso substitui a rede. Detalhes em [FASES-05-06-CLIENTE.md](FASES-05-06-CLIENTE.md).
 
 ### D6. Servidor: DTOs, validação, hash e erro padronizado
 As entidades JPA nunca saem pela API. Cada endpoint tem um *record* de requisição validado com Bean Validation e um *record* de resposta. Senhas são guardadas com BCrypt. Todos os erros saem no mesmo formato (`ErroResposta`). Configurações sensíveis ou que mudam de ambiente (porta, endereço, pasta do banco) vêm de variáveis de ambiente.
@@ -69,11 +69,13 @@ As Fases 0, 1 e 2 ficam em pastas congeladas, porque são versões diferentes do
 |---|---|
 | SRP | `Partida` (regra), `GeradorMissao` (montagem do mapa), telas (desenho), `JogadorService` (caso de uso) |
 | OCP | `FabricaPassageiro`, `Dificuldade` com parâmetros próprios, cor por símbolo em `TelaPartida` |
-| LSP | `Passageiro` e subclasses; `ModoConvidado` e o futuro `ClienteRankingHttp` no lugar de `ClienteRanking` |
+| LSP | `Passageiro` e subclasses; `ModoConvidado` e `ClienteRankingHttp` no lugar de `ClienteRanking`; `JsonRankingRepository` e `RankingEmTexto` no lugar de `RankingRepository` |
 | ISP | `Posicionavel` e `Movel`; `RankingRepository` com só 3 métodos |
 | DIP | `JogoService` → `RankingRepository`; telas → `ClienteRanking`; `JogadorService` → `PasswordEncoder` |
 | GRASP Controller | `JogoService` (console e gráfico) e os `@RestController` (servidor) |
 | GRASP Creator / raiz de composição | `Main` (console) e `MissaoMarteJogo` (gráfico) |
 | Factory | `FabricaPassageiro` |
 | Strategy | implementações de `ClienteRanking` e de `RankingRepository` |
+| Port and Adapter | `TransporteHttp` (porta) com `TransporteGdx` (jogo) e o servidor falso (testes); `ArmazemDeTexto` com as preferências do Android |
+| Interceptor | `AutenticacaoInterceptor` valida o token antes de qualquer rota protegida do servidor |
 | DTO | `CadastroJogadorRequest`, `JogadorResponse`, `ErroResposta` |

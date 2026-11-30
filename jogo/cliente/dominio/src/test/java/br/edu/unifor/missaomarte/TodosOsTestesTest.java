@@ -18,6 +18,7 @@ class TodosOsTestesTest {
         JogoServiceTest.registrar(testes);
         RepositoryTest.registrar(testes);
         ExpedicaoTest.registrar(testes);
+        RankingEmTextoTest.registrar(testes);
         return testes.entrySet().stream()
                 .map(teste -> DynamicTest.dynamicTest(teste.getKey(), () -> teste.getValue().executar()));
     }

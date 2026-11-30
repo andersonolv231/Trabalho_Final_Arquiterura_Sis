@@ -14,8 +14,8 @@ Projeto final da disciplina **Projeto e Arquitetura de Sistemas (UNIFOR, T200)**
 | 1 — Refatoração SOLID | [`fases/fase-01-refatoracao`](fases/fase-01-refatoracao) | Concluída (39 testes) |
 | 2 — Gradle + JUnit 5 | [`fases/fase-02-gradle`](fases/fase-02-gradle) | Concluída (41 testes) |
 | 3 e 4 — libGDX e interface gráfica | [`jogo/cliente`](jogo/cliente) (`dominio`, `core`, `lwjgl3`) | Jogável: sprites, sons, animações, telas de nova partida e ranking ([tutorial](docs/FASES-03-04-TUTORIAL.md)) |
-| 5 — Servidor e ranking global | [`jogo/servidor`](jogo/servidor) + `jogo/cliente/core/.../rede` | Servidor completo: cadastro, login com token, partidas, histórico e ranking ([API](docs/API.md), [publicação](jogo/servidor/DEPLOY.md)) |
-| 6 — Android | [`jogo/cliente/android`](jogo/cliente/android) | Esqueleto pronto; falta toque e APK |
+| 5 — Servidor e ranking global | [`jogo/servidor`](jogo/servidor) + `jogo/cliente/core/.../rede` | Servidor completo ([API](docs/API.md), [publicação](jogo/servidor/DEPLOY.md)) e cliente integrado: login, envio de partidas, ranking global e histórico ([detalhes](docs/FASES-05-06-CLIENTE.md)) |
+| 6 — Android | [`jogo/cliente/android`](jogo/cliente/android) | Controles por toque, endereço do servidor configurável e ranking local compatível; APK depende do Android SDK ([detalhes](docs/FASES-05-06-CLIENTE.md)) |
 | 7 — Evolução livre | `jogo/cliente/dominio` (modo Expedição) | Implementada: células de combustível, com testes ([docs/FASE-07-MELHORIA.md](docs/FASE-07-MELHORIA.md)) |
 
 As fases 0, 1 e 2 ficam congeladas. Daqui em diante, o desenvolvimento acontece em `jogo/`, e o fim de cada fase é marcado com uma tag do git (`fase-03`, `fase-04` etc.). O motivo dessa decisão está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
