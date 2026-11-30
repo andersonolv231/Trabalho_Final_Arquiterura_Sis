@@ -1,1 +1,11 @@
-Coloque aqui imagens, sons e fontes do jogo (lidos com Gdx.files.internal).
+Recursos do jogo (lidos com Gdx.files.internal pelo AssetManager, em grafico/Recursos):
+
+  imagens/*.png  sprites de 64x64 da nave, passageiros, obstáculos, plataforma e célula de combustível
+  sons/*.wav     efeitos de embarque, combustível, colisão, vitória e derrota
+
+Origem e licença: todos foram desenhados e sintetizados pela equipe com o script
+ferramentas/gerar_assets.py (Python + Pillow). Não há material de terceiros.
+Para regenerar: pip install pillow && python ferramentas/gerar_assets.py
+
+Se algum arquivo faltar, o jogo continua: desenha uma forma colorida no lugar da
+imagem e ignora o som.

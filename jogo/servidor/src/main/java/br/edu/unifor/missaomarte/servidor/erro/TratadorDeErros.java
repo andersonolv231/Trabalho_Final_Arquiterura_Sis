@@ -11,6 +11,7 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class TratadorDeErros {
@@ -29,6 +30,18 @@ public class TratadorDeErros {
     public ResponseEntity<ErroResposta> corpoInvalido(HttpMessageNotReadableException excecao) {
         return resposta(HttpStatus.BAD_REQUEST, ErroResposta.de(400, "CORPO_INVALIDO",
                 "O corpo da requisição não é um JSON válido"));
+    }
+
+    @ExceptionHandler(DadosInvalidosException.class)
+    public ResponseEntity<ErroResposta> dadosInvalidos(DadosInvalidosException excecao) {
+        return resposta(HttpStatus.BAD_REQUEST, ErroResposta.comCampos(400, "VALIDACAO",
+                "Dados inválidos", excecao.getCampos()));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErroResposta> parametroInvalido(MethodArgumentTypeMismatchException excecao) {
+        return resposta(HttpStatus.BAD_REQUEST, ErroResposta.comCampos(400, "VALIDACAO",
+                "Dados inválidos", Map.of(excecao.getName(), "valor inválido")));
     }
 
     @ExceptionHandler(ConflitoException.class)

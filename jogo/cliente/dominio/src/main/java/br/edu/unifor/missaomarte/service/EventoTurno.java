@@ -13,5 +13,7 @@ public enum EventoTurno {
     SEM_COMBUSTIVEL,
     TODOS_RESGATADOS,
     MISSAO_CUMPRIDA,
-    MISSAO_ABORTADA
+    MISSAO_ABORTADA,
+    /** Fase 7: a nave passou por uma célula de combustível. */
+    COMBUSTIVEL_COLETADO
 }

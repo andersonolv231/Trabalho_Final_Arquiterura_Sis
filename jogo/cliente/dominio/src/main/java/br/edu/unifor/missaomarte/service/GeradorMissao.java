@@ -6,10 +6,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import br.edu.unifor.missaomarte.model.Asteroide;
+import br.edu.unifor.missaomarte.model.CelulaCombustivel;
 import br.edu.unifor.missaomarte.model.Dificuldade;
 import br.edu.unifor.missaomarte.model.Inimigo;
 import br.edu.unifor.missaomarte.model.Mapa;
 import br.edu.unifor.missaomarte.model.Missao;
+import br.edu.unifor.missaomarte.model.ModoJogo;
 import br.edu.unifor.missaomarte.model.Nave;
 
 /**
@@ -34,8 +36,23 @@ public class GeradorMissao {
         this.random = random;
     }
 
-    /** @throws IllegalArgumentException se o mapa não comportar as entidades da dificuldade */
+    /** Modo clássico: o mesmo mapa das fases anteriores. */
     public Missao gerar(Dificuldade dificuldade, Mapa mapa) {
+        return gerar(dificuldade, mapa, ModoJogo.CLASSICO);
+    }
+
+    /**
+     * Gera a missão no modo escolhido.
+     *
+     * <p>As células de combustível (modo Expedição) são colocadas <b>depois</b>
+     * de todas as outras entidades, usando as próximas células da mesma lista
+     * embaralhada. Por isso, com a mesma semente, passageiros, asteroides e
+     * inimigos ficam exatamente nas mesmas posições do modo clássico. Se o mapa
+     * não tiver espaço, o gerador coloca só as células que couberem.</p>
+     *
+     * @throws IllegalArgumentException se o mapa não comportar as entidades da dificuldade
+     */
+    public Missao gerar(Dificuldade dificuldade, Mapa mapa, ModoJogo modo) {
         if (mapa.getTamanho() < dificuldade.getTamanhoMinimoMapa()) {
             throw new IllegalArgumentException(String.format(
                     "Mapa %d pequeno demais para a dificuldade %s (mínimo %d)",
@@ -56,6 +73,10 @@ public class GeradorMissao {
         for (int i = 0; i < dificuldade.getQuantidadeInimigos(); i++) {
             int[] p = livres.next();
             missao.adicionarInimigo(new Inimigo(p[0], p[1]));
+        }
+        for (int i = 0; i < modo.quantidadeCelulas(dificuldade) && livres.hasNext(); i++) {
+            int[] p = livres.next();
+            missao.adicionarCelula(new CelulaCombustivel(p[0], p[1]));
         }
         return missao;
     }

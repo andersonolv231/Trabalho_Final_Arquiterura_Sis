@@ -1,5 +1,7 @@
 # Cliente — jogo gráfico (libGDX)
 
+Passo a passo para rodar no PC e instalar no celular: [docs/TUTORIAL.md](../../docs/TUTORIAL.md).
+
 | Módulo | Conteúdo |
 |---|---|
 | `dominio` | regras do jogo, as mesmas da Fase 2 (sem libGDX) |
@@ -15,7 +17,13 @@
 .\gradlew.bat :android:assembleDebug
 ```
 
-Controles: as teclas 1, 2 e 3 escolhem a dificuldade no menu; WASD ou as setas movem; C ou espaço embarca; Q aborta; ENTER volta ao menu no fim da partida.
+Controles: no menu, o número da opção ou um clique; na nova partida, digite o nome, setas mudam dificuldade e mapa, TAB alterna o modo (Clássico ou Expedição) e ENTER começa; na partida, WASD ou setas movem, C ou espaço embarca, Q aborta; M liga e desliga o som em qualquer tela (menos onde se digita).
+
+Opções: `-Dmissaomarte.semente=5` (mapa reproduzível), `-Dmissaomarte.semaudio=true` (sem áudio), `-Dmissaomarte.toque=true` (controles por toque no desktop, para testar o modo celular com o mouse) e `-Dmissaomarte.servidor=http://IP:8080` (endereço do servidor; também configurável no menu **Servidor**).
+
+Sem o servidor, o jogo funciona como convidado (ranking local). Com o servidor no ar, use **Entrar ou criar conta** no menu. Integração, falhas tratadas e Android: [docs/FASES-05-06-CLIENTE.md](../../docs/FASES-05-06-CLIENTE.md).
+
+Ciclo de vida, telas e recursos: [docs/FASES-03-04-TUTORIAL.md](../../docs/FASES-03-04-TUTORIAL.md).
 
 Para gerar o APK, informe o SDK em `local.properties` (`sdk.dir=C\:\\Users\\<voce>\\AppData\\Local\\Android\\Sdk`) ou na variável `ANDROID_HOME`. O `local.properties` não vai para o Git.
 

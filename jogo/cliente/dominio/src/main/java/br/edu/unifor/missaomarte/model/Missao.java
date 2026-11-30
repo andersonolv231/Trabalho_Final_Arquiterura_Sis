@@ -20,6 +20,7 @@ public class Missao {
     private final List<Passageiro> passageiros = new ArrayList<>();
     private final List<Asteroide> asteroides = new ArrayList<>();
     private final List<Inimigo> inimigos = new ArrayList<>();
+    private final List<CelulaCombustivel> celulas = new ArrayList<>();
 
     public Missao(Mapa mapa, Nave nave) {
         if (!mapa.contem(nave.getX(), nave.getY())) {
@@ -47,6 +48,12 @@ public class Missao {
         inimigos.add(inimigo);
     }
 
+    /** Melhoria da Fase 7: célula de combustível coletada ao passar por cima. */
+    public void adicionarCelula(CelulaCombustivel celula) {
+        validarPosicaoLivre(celula);
+        celulas.add(celula);
+    }
+
     private void validarPosicaoLivre(EntidadeMapa entidade) {
         if (!posicaoLivre(entidade.getX(), entidade.getY())) {
             throw new IllegalArgumentException(String.format(
@@ -63,12 +70,14 @@ public class Missao {
     /**
      * Entidade visível na posição, na mesma prioridade do jogo original:
      * nave, passageiro, asteroide, inimigo e, por fim, plataforma.
+     * As células de combustível (Fase 7) ficam logo antes da plataforma, para
+     * não mudar nada do que já era desenhado.
      */
     public Optional<EntidadeMapa> entidadeEm(int x, int y) {
         if (nave.estaEm(x, y)) {
             return Optional.of(nave);
         }
-        List<List<? extends EntidadeMapa>> camadas = List.of(passageiros, asteroides, inimigos);
+        List<List<? extends EntidadeMapa>> camadas = List.of(passageiros, asteroides, inimigos, celulas);
         for (List<? extends EntidadeMapa> camada : camadas) {
             for (EntidadeMapa entidade : camada) {
                 if (entidade.estaEm(x, y)) {
@@ -108,6 +117,17 @@ public class Missao {
         }
         passageiros.remove(passageiro);
         return true;
+    }
+
+    /**
+     * Coleta a célula de combustível que estiver sob a nave, se houver.
+     *
+     * @return a célula coletada (já removida do mapa)
+     */
+    public Optional<CelulaCombustivel> coletarCelulaNaPosicaoDaNave() {
+        Optional<CelulaCombustivel> celula = celulas.stream().filter(c -> c.mesmaPosicaoQue(nave)).findFirst();
+        celula.ifPresent(celulas::remove);
+        return celula;
     }
 
     /** @return {@code false} se o movimento levaria a nave para fora do mapa. */
@@ -158,5 +178,9 @@ public class Missao {
 
     public List<Inimigo> getInimigos() {
         return Collections.unmodifiableList(inimigos);
+    }
+
+    public List<CelulaCombustivel> getCelulas() {
+        return Collections.unmodifiableList(celulas);
     }
 }
