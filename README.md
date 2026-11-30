@@ -16,7 +16,7 @@ Projeto final da disciplina **Projeto e Arquitetura de Sistemas (UNIFOR, T200)**
 | 3 e 4 — libGDX e interface gráfica | [`jogo/cliente`](jogo/cliente) (`dominio`, `core`, `lwjgl3`) | Base jogável pronta; falta sprites, áudio e telas extras |
 | 5 — Servidor e ranking global | [`jogo/servidor`](jogo/servidor) + `jogo/cliente/core/.../rede` | Cadastro de jogador pronto; falta login, partidas e ranking |
 | 6 — Android | [`jogo/cliente/android`](jogo/cliente/android) | Esqueleto pronto; falta toque e APK |
-| 7 — Evolução livre | a definir | Não iniciada |
+| 7 — Evolução livre | `jogo/cliente/dominio` (modo Expedição) | Implementada: células de combustível, com testes ([docs/FASE-07-MELHORIA.md](docs/FASE-07-MELHORIA.md)) |
 
 As fases 0, 1 e 2 ficam congeladas. Daqui em diante, o desenvolvimento acontece em `jogo/`, e o fim de cada fase é marcado com uma tag do git (`fase-03`, `fase-04` etc.). O motivo dessa decisão está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 

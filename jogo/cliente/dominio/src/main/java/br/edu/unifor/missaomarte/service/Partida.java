@@ -5,8 +5,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import br.edu.unifor.missaomarte.model.CelulaCombustivel;
 import br.edu.unifor.missaomarte.model.Dificuldade;
 import br.edu.unifor.missaomarte.model.Missao;
+import br.edu.unifor.missaomarte.model.ModoJogo;
 import br.edu.unifor.missaomarte.model.Nave;
 import br.edu.unifor.missaomarte.model.Passageiro;
 
@@ -24,6 +26,7 @@ import br.edu.unifor.missaomarte.model.Passageiro;
 public class Partida {
     private final String piloto;
     private final Dificuldade dificuldade;
+    private final ModoJogo modo;
     private final Missao missao;
     private final Random random;
     private final Clock relogio;
@@ -31,12 +34,20 @@ public class Partida {
 
     private int pontuacao;
     private int movimentos;
+    private int celulasColetadas;
     private EstadoPartida estado = EstadoPartida.EM_ANDAMENTO;
     private long fimMillis = -1;
 
     public Partida(String piloto, Dificuldade dificuldade, Missao missao, Random random, Clock relogio) {
+        this(piloto, dificuldade, ModoJogo.CLASSICO, missao, random, relogio);
+    }
+
+    /** Fase 7: guarda o modo para a tela e o envio ao servidor. A regra do turno não depende dele. */
+    public Partida(String piloto, Dificuldade dificuldade, ModoJogo modo, Missao missao, Random random,
+                   Clock relogio) {
         this.piloto = piloto;
         this.dificuldade = dificuldade;
+        this.modo = modo;
         this.missao = missao;
         this.random = random;
         this.relogio = relogio;
@@ -63,6 +74,7 @@ public class Partida {
             missao.moverNave(comando.getDirecao());
             pontuacao--;          // cada movimento consome combustível, mesmo contra a borda
             movimentos++;
+            coletarCombustivel(eventos);
         }
 
         missao.moverInimigos(random);
@@ -85,6 +97,16 @@ public class Partida {
         pontuacao += passageiro.get().getPontuacao();
         eventos.add(EventoTurno.PASSAGEIRO_EMBARCADO);
         return passageiro.get();
+    }
+
+    /** Fase 7: no modo clássico não há células, então nada muda. */
+    private void coletarCombustivel(List<EventoTurno> eventos) {
+        Optional<CelulaCombustivel> celula = missao.coletarCelulaNaPosicaoDaNave();
+        if (celula.isPresent()) {
+            pontuacao += celula.get().getCarga();
+            celulasColetadas++;
+            eventos.add(EventoTurno.COMBUSTIVEL_COLETADO);
+        }
     }
 
     private void verificarColisao(List<EventoTurno> eventos) {
@@ -141,6 +163,10 @@ public class Partida {
         return dificuldade;
     }
 
+    public ModoJogo getModo() {
+        return modo;
+    }
+
     public Missao getMissao() {
         return missao;
     }
@@ -151,6 +177,10 @@ public class Partida {
 
     public int getMovimentos() {
         return movimentos;
+    }
+
+    public int getCelulasColetadas() {
+        return celulasColetadas;
     }
 
     public int getPassageirosResgatados() {

@@ -1,5 +1,6 @@
 package br.edu.unifor.missaomarte.grafico;
 
+import br.edu.unifor.missaomarte.model.CelulaCombustivel;
 import br.edu.unifor.missaomarte.model.EntidadeMapa;
 import br.edu.unifor.missaomarte.model.Mapa;
 import br.edu.unifor.missaomarte.model.Missao;
@@ -34,7 +35,8 @@ public class TelaPartida extends ScreenAdapter {
             'T', Color.GOLD,
             '#', Color.GRAY,
             'X', Color.RED,
-            'L', Color.ROYAL);
+            'L', Color.ROYAL,
+            'F', Color.ORANGE);
     private static final Map<Character, String> LEGENDA = legenda();
 
     private final MissaoMarteJogo jogo;
@@ -189,6 +191,7 @@ public class TelaPartida extends ScreenAdapter {
         itens.put('#', "Asteroide");
         itens.put('X', "Inimigo");
         itens.put('L', "Plataforma");
+        itens.put('F', "Combustivel +" + CelulaCombustivel.CARGA_PADRAO);
         return itens;
     }
 

@@ -1,6 +1,7 @@
 package br.edu.unifor.missaomarte.grafico;
 
 import br.edu.unifor.missaomarte.model.Dificuldade;
+import br.edu.unifor.missaomarte.model.ModoJogo;
 import br.edu.unifor.missaomarte.repository.RankingEntry;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
@@ -18,6 +19,7 @@ public class TelaMenu extends ScreenAdapter {
     private final MissaoMarteJogo jogo;
     private final ScreenViewport viewport = new ScreenViewport();
     private List<RankingEntry> ranking;
+    private ModoJogo modo = ModoJogo.CLASSICO;
 
     public TelaMenu(MissaoMarteJogo jogo) {
         this.jogo = jogo;
@@ -35,6 +37,9 @@ public class TelaMenu extends ScreenAdapter {
             iniciar(escolhida);
             return;
         }
+        if (Gdx.input.isKeyJustPressed(Keys.E)) {
+            modo = modo.alternar();
+        }
         if (Gdx.input.isKeyJustPressed(Keys.ESCAPE)) {
             Gdx.app.exit();
             return;
@@ -51,6 +56,8 @@ public class TelaMenu extends ScreenAdapter {
         fonte.draw(batch, "MISSAO MARTE UNIFOR", x, y);
         fonte.draw(batch, "1 - Facil    2 - Medio    3 - Dificil    ESC - Sair", x, y - 50);
         fonte.draw(batch, "Toque na tela para jogar no Medio", x, y - 80);
+        fonte.draw(batch, "E - Modo: " + (modo == ModoJogo.EXPEDICAO ? "Expedicao (com celulas de combustivel)" : "Classico"),
+                x, y - 110);
         fonte.draw(batch, "Ranking local (Top 5):", x, y - 140);
         float linha = y - 170;
         if (ranking.isEmpty()) {
@@ -80,7 +87,7 @@ public class TelaMenu extends ScreenAdapter {
 
     private void iniciar(Dificuldade dificuldade) {
         jogo.trocarTela(new TelaPartida(jogo,
-                jogo.getJogoService().iniciarPartida(PILOTO_PADRAO, dificuldade, TAMANHO_MAPA_PADRAO)));
+                jogo.getJogoService().iniciarPartida(PILOTO_PADRAO, dificuldade, TAMANHO_MAPA_PADRAO, modo)));
     }
 
     @Override

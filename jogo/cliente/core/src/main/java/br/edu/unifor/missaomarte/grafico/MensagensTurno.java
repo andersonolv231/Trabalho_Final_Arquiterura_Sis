@@ -19,6 +19,7 @@ public final class MensagensTurno {
         TEXTOS.put(EventoTurno.TODOS_RESGATADOS, "Todos resgatados! Volte para a plataforma L.");
         TEXTOS.put(EventoTurno.MISSAO_CUMPRIDA, "Missao cumprida!");
         TEXTOS.put(EventoTurno.MISSAO_ABORTADA, "Missao abortada.");
+        TEXTOS.put(EventoTurno.COMBUSTIVEL_COLETADO, "Celula de combustivel coletada!");
     }
 
     private MensagensTurno() {

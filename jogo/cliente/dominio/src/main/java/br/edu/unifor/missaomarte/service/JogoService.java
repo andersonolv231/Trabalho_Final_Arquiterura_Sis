@@ -10,6 +10,7 @@ import java.util.Random;
 import java.util.stream.Collectors;
 import br.edu.unifor.missaomarte.model.Dificuldade;
 import br.edu.unifor.missaomarte.model.Mapa;
+import br.edu.unifor.missaomarte.model.ModoJogo;
 import br.edu.unifor.missaomarte.repository.RankingEntry;
 import br.edu.unifor.missaomarte.repository.RankingRepository;
 
@@ -47,8 +48,13 @@ public class JogoService {
     }
 
     public Partida iniciarPartida(String piloto, Dificuldade dificuldade, int tamanhoMapa) {
+        return iniciarPartida(piloto, dificuldade, tamanhoMapa, ModoJogo.CLASSICO);
+    }
+
+    /** Fase 7: permite escolher o modo Expedição (com células de combustível). */
+    public Partida iniciarPartida(String piloto, Dificuldade dificuldade, int tamanhoMapa, ModoJogo modo) {
         String nome = (piloto == null || piloto.isBlank()) ? PILOTO_PADRAO : piloto.trim();
-        return new Partida(nome, dificuldade, geradorMissao.gerar(dificuldade, new Mapa(tamanhoMapa)),
+        return new Partida(nome, dificuldade, modo, geradorMissao.gerar(dificuldade, new Mapa(tamanhoMapa), modo),
                 random, relogio);
     }
 
