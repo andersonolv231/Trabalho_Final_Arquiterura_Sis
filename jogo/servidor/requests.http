@@ -1,0 +1,60 @@
+### Chamadas de exemplo para testar a API sem o jogo.
+### IntelliJ: abra este arquivo e clique na seta ao lado de cada chamada.
+### VS Code: instale a extensão "REST Client" e clique em "Send Request".
+### Use só dados de teste. Nunca coloque uma senha real aqui.
+
+@base = http://localhost:8080
+
+### Saúde
+GET {{base}}/actuator/health
+
+### Cadastro
+POST {{base}}/api/jogadores
+Content-Type: application/json
+
+{ "usuario": "piloto1", "senha": "segredo123" }
+
+### Login (guarda o token na variável "token")
+# @name login
+POST {{base}}/api/autenticacao/login
+Content-Type: application/json
+
+{ "usuario": "piloto1", "senha": "segredo123" }
+
+###
+@token = {{login.response.body.token}}
+
+### Registrar uma vitória
+POST {{base}}/api/partidas
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "pontuacao": 48, "dificuldade": "FACIL", "modo": "CLASSICO", "passageirosResgatados": 4, "duracaoSegundos": 95, "resultado": "VITORIA" }
+
+### Registrar uma derrota
+POST {{base}}/api/partidas
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "pontuacao": 0, "dificuldade": "MEDIO", "passageirosResgatados": 2, "duracaoSegundos": 40, "resultado": "DERROTA" }
+
+### Resultado impossível (deve dar 400)
+POST {{base}}/api/partidas
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "pontuacao": 999, "dificuldade": "FACIL", "passageirosResgatados": 4, "duracaoSegundos": 10, "resultado": "VITORIA" }
+
+### Sem token (deve dar 401)
+GET {{base}}/api/partidas/minhas
+
+### Meu histórico
+GET {{base}}/api/partidas/minhas?limite=10
+Authorization: Bearer {{token}}
+
+### Ranking global (público)
+GET {{base}}/api/ranking?limite=10
+
+### Sair da conta (o token deixa de valer)
+POST {{base}}/api/autenticacao/sair
+Authorization: Bearer {{token}}

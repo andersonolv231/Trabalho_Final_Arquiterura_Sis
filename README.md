@@ -14,7 +14,7 @@ Projeto final da disciplina **Projeto e Arquitetura de Sistemas (UNIFOR, T200)**
 | 1 — Refatoração SOLID | [`fases/fase-01-refatoracao`](fases/fase-01-refatoracao) | Concluída (39 testes) |
 | 2 — Gradle + JUnit 5 | [`fases/fase-02-gradle`](fases/fase-02-gradle) | Concluída (41 testes) |
 | 3 e 4 — libGDX e interface gráfica | [`jogo/cliente`](jogo/cliente) (`dominio`, `core`, `lwjgl3`) | Base jogável pronta; falta sprites, áudio e telas extras |
-| 5 — Servidor e ranking global | [`jogo/servidor`](jogo/servidor) + `jogo/cliente/core/.../rede` | Cadastro de jogador pronto; falta login, partidas e ranking |
+| 5 — Servidor e ranking global | [`jogo/servidor`](jogo/servidor) + `jogo/cliente/core/.../rede` | Servidor completo: cadastro, login com token, partidas, histórico e ranking ([API](docs/API.md), [publicação](jogo/servidor/DEPLOY.md)) |
 | 6 — Android | [`jogo/cliente/android`](jogo/cliente/android) | Esqueleto pronto; falta toque e APK |
 | 7 — Evolução livre | `jogo/cliente/dominio` (modo Expedição) | Implementada: células de combustível, com testes ([docs/FASE-07-MELHORIA.md](docs/FASE-07-MELHORIA.md)) |
 
