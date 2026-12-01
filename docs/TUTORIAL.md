@@ -68,6 +68,8 @@ Pronto quando aparecer `Started MissaoMarteServidorApplication`. Teste em `http:
 
 Assim o servidor só aceita conexões do próprio computador. Para o celular se conectar, veja a seção 4.4.
 
+**Servidor publicado na nuvem (Render):** se a equipe publicou o servidor seguindo a seção 7 do [`DEPLOY.md`](../jogo/servidor/DEPLOY.md), não precisa rodar nada no computador. No jogo, use `https://NOME-DO-SERVICO.onrender.com` no menu **Servidor** (PC e celular, em qualquer rede). Antes, abra o `/actuator/health` no navegador para acordar o servidor, porque o plano grátis hiberna.
+
 Endpoints e exemplos: [API.md](API.md) e [`jogo/servidor/requests.http`](../jogo/servidor/requests.http). Publicação e variáveis de ambiente: [`jogo/servidor/DEPLOY.md`](../jogo/servidor/DEPLOY.md).
 
 ---

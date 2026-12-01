@@ -47,26 +47,51 @@ ipconfig   # anote o IPv4 da máquina, ex.: 192.168.0.15
 
 No jogo (menu **Servidor**), informe `http://192.168.0.15:8080`. Se não conectar, libere a porta 8080 no Firewall do Windows para redes privadas. O aplicativo Android permite HTTP sem TLS (`usesCleartextTraffic`) só para essa demonstração em rede local; numa publicação real, use HTTPS.
 
-## 6. Exemplo com container (opcional)
+## 6. Container (Docker)
 
-```dockerfile
-FROM eclipse-temurin:17-jre
-WORKDIR /app
-COPY build/libs/*.jar app.jar
-ENV SERVER_ADDRESS=0.0.0.0 MISSAOMARTE_DADOS=/dados
-VOLUME /dados
-EXPOSE 8080
-CMD ["java", "-jar", "app.jar"]
-```
+O `Dockerfile` desta pasta compila o JAR a partir do código e roda só com o JRE 17. Ele já define `SERVER_ADDRESS=0.0.0.0` e guarda o banco em `/app/dados`.
 
 ```bash
+cd jogo/servidor
 docker build -t missao-marte-servidor .
-docker run -p 8080:8080 -v dados-missaomarte:/dados missao-marte-servidor
+docker run -p 8080:8080 -v dados-missaomarte:/app/dados missao-marte-servidor
 ```
+
+Com o volume (`-v`), os dados sobrevivem quando o container é recriado.
+
+## 7. Publicação no Render (plano grátis)
+
+O Render não tem ambiente Java próprio, então o servidor é publicado como **Docker**, usando o `Dockerfile` acima.
+
+1. Crie uma conta em https://render.com e clique em **New → Web Service**.
+2. Escolha o repositório:
+   - **Public Git Repository**: cole `https://github.com/andersonolv231/Trabalho_Final_Arquiterura_Sis`. Não precisa de permissão no GitHub, mas cada novo deploy é manual;
+   - ou conecte a conta do GitHub (o dono do repositório precisa autorizar o app do Render), e cada push na branch publica de novo sozinho.
+3. Preencha:
+
+| Campo | Valor |
+|---|---|
+| Name | `missao-marte-servidor` (vira `https://missao-marte-servidor.onrender.com`) |
+| Branch | `main` |
+| Root Directory | `jogo/servidor` |
+| Language / Runtime | `Docker` |
+| Instance Type | `Free` |
+| Health Check Path (em *Advanced*) | `/actuator/health` |
+
+Não precisa definir `PORT`: o Render informa a porta e o servidor a lê sozinho (`server.port=${PORT:8080}`). Não há variável secreta para cadastrar.
+
+4. Clique em **Deploy Web Service**. O primeiro build leva alguns minutos (baixa o Gradle e as dependências). Quando o log mostrar `Started MissaoMarteServidorApplication` e o status ficar **Live**, teste `https://SEU-SERVICO.onrender.com/actuator/health`.
+5. No jogo (PC ou celular), entre no menu **Servidor**, digite `https://SEU-SERVICO.onrender.com`, sem porta, e toque em **Salvar e testar**.
+
+### Limitações do plano grátis
+
+- **Hiberna depois de 15 minutos sem acesso.** A primeira requisição depois disso espera o servidor acordar, o que leva perto de um minuto. O jogo desiste depois de 6 segundos e mostra "Não foi possível conectar". Antes de demonstrar, abra o `/actuator/health` no navegador e espere o `{"status":"UP"}`.
+- **O banco é apagado** a cada novo deploy, reinício ou hibernação, porque o sistema de arquivos é efêmero e o plano grátis não aceita disco persistente. Contas e ranking somem: crie as contas de demonstração logo antes de apresentar. Para guardar dados de verdade, seria preciso um disco persistente (plano pago) ou trocar o H2 por um PostgreSQL. O código não muda, porque o acesso é todo por JPA.
+- O Render serve o site por **HTTPS**, então a conexão do celular com o servidor publicado é criptografada.
 
 ## Checklist antes de publicar
 
 - [ ] `gradlew test` passando
 - [ ] `/actuator/health` responde `UP`
-- [ ] `MISSAOMARTE_DADOS` aponta para disco persistente (ou a limitação está documentada)
+- [ ] `MISSAOMARTE_DADOS` aponta para disco persistente (ou a limitação está documentada, como no Render grátis)
 - [ ] Nenhuma senha, token ou chave em arquivo versionado
