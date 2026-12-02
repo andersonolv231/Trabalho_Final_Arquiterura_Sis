@@ -14,57 +14,144 @@ Projeto final da disciplina **Projeto e Arquitetura de Sistemas (UNIFOR, T200)**
 | 1 — Refatoração SOLID | [`fases/fase-01-refatoracao`](fases/fase-01-refatoracao) | Concluída (39 testes) |
 | 2 — Gradle + JUnit 5 | [`fases/fase-02-gradle`](fases/fase-02-gradle) | Concluída (41 testes) |
 | 3 e 4 — libGDX e interface gráfica | [`jogo/cliente`](jogo/cliente) (`dominio`, `core`, `lwjgl3`) | Jogável: sprites, sons, animações, telas de nova partida e ranking ([tutorial](docs/FASES-03-04-TUTORIAL.md)) |
-| 5 — Servidor e ranking global | [`jogo/servidor`](jogo/servidor) + `jogo/cliente/core/.../rede` | Servidor completo ([API](docs/API.md), [publicação](jogo/servidor/DEPLOY.md)) e cliente integrado: login, envio de partidas, ranking global e histórico ([detalhes](docs/FASES-05-06-CLIENTE.md)) |
+| 5 — Servidor e ranking global | [`jogo/servidor`](jogo/servidor) + `jogo/cliente/core/.../rede` | Servidor completo e publicado no Render ([API](docs/API.md), [publicação](jogo/servidor/DEPLOY.md)) e cliente integrado: login, envio de partidas, ranking global e histórico ([detalhes](docs/FASES-05-06-CLIENTE.md)) |
 | 6 — Android | [`jogo/cliente/android`](jogo/cliente/android) | Controles por toque, endereço do servidor configurável e ranking local compatível; APK depende do Android SDK ([detalhes](docs/FASES-05-06-CLIENTE.md)) |
 | 7 — Evolução livre | `jogo/cliente/dominio` (modo Expedição) | Implementada: células de combustível, com testes ([docs/FASE-07-MELHORIA.md](docs/FASE-07-MELHORIA.md)) |
 
 As fases 0, 1 e 2 ficam congeladas. Daqui em diante, o desenvolvimento acontece em `jogo/`, e o fim de cada fase é marcado com uma tag do git (`fase-03`, `fase-04` etc.). O motivo dessa decisão está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
+## Servidor publicado
+
+O servidor está no ar no Render: **https://missao-marte-servidor-x7yv.onrender.com** (saúde em [`/actuator/health`](https://missao-marte-servidor-x7yv.onrender.com/actuator/health), ranking em [`/api/ranking`](https://missao-marte-servidor-x7yv.onrender.com/api/ranking)).
+
+O plano grátis hiberna depois de 15 minutos sem acesso e leva até uns 3 minutos para acordar; o banco é apagado quando ele hiberna ou é publicado de novo. Antes de usar, acorde o servidor (`./executar.sh acordar` ou abra o `/actuator/health` no navegador). Detalhes em [jogo/servidor/DEPLOY.md](jogo/servidor/DEPLOY.md).
+
 ## Requisitos
 
-- **JDK 17 ou 21** (`java -version`). O Gradle 8.7 do projeto **não roda no Java 22 ou mais novo** (erro `Unsupported class file major version`); se o padrão da máquina for mais novo, aponte `JAVA_HOME` para um JDK 17 ou 21. O código é compilado para Java 17 (`options.release = 17`) em qualquer caso. Não precisa instalar o Gradle: cada projeto tem o seu Gradle Wrapper (`gradlew`).
-- Placa de vídeo com OpenGL 2.0 ou superior, para rodar o cliente desktop.
-- Android SDK (plataforma 34 e build-tools 34.0.0), só para gerar o APK. Informe o caminho em `jogo/cliente/local.properties` (`sdk.dir=...`) ou em `ANDROID_HOME`. Sem ele, o módulo `android` é ignorado e o desktop continua funcionando.
-- Nenhum banco para instalar: o servidor usa H2 em arquivo.
+| Item | Para quê | Observação |
+|---|---|---|
+| **JDK 17 ou 21** | tudo | O Gradle 8.7 do projeto **não roda no Java 22 ou mais novo** (erro `Unsupported class file major version`). Os scripts `executar.sh` e `executar.ps1` escolhem sozinhos um JDK 21 ou 17 instalado. |
+| Git | baixar o projeto | |
+| Placa de vídeo com OpenGL 2.0+ | jogo no PC | |
+| Android SDK (API 34, build-tools 34.0.0) | só para gerar o APK | Sem ele, o módulo `android` é ignorado e o resto funciona. |
 
-## Como executar (Windows, PowerShell ou Git Bash)
+Não precisa instalar Gradle nem banco de dados: cada projeto tem o seu `gradlew`, e o servidor usa H2 em arquivo. Na primeira execução, o Gradle baixa as bibliotecas (alguns minutos, com internet).
 
-Comandos rápidos abaixo. O passo a passo completo para **PC e celular** (Windows e Linux, controles, conexão com o servidor e problemas comuns) está em **[docs/TUTORIAL.md](docs/TUTORIAL.md)**.
+| Sistema | Como instalar o JDK 21 e o Git |
+|---|---|
+| Fedora | `sudo dnf install java-21-openjdk-devel git` (ou o Temurin 21 do repositório Adoptium) |
+| Ubuntu/Debian | `sudo apt install openjdk-21-jdk git` |
+| Windows | `winget install EclipseAdoptium.Temurin.21.JDK` e `winget install Git.Git` (feche e abra o terminal depois) |
 
-```powershell
-# Fase 0 — original
-cd fases\fase-0-original
-javac -encoding UTF-8 -d out src\exercicio10\*.java
-java -cp out exercicio10.Main
+## Como executar no Linux
 
-# Fase 2 — console com Gradle
-cd fases\fase-02-gradle
-.\gradlew.bat test
-.\gradlew.bat run --console=plain
+### Jeito rápido: script `executar.sh`
 
-# Cliente gráfico (desktop)
-cd jogo\cliente
-.\gradlew.bat test
-.\gradlew.bat :lwjgl3:run
+```bash
+git clone https://github.com/andersonolv231/Trabalho_Final_Arquiterura_Sis.git
+cd Trabalho_Final_Arquiterura_Sis
+chmod +x executar.sh
 
-# Servidor (outro terminal) — http://localhost:8080/actuator/health
-cd jogo\servidor
-.\gradlew.bat test
-.\gradlew.bat bootRun
+./executar.sh preparar      # na véspera: baixa dependências e roda os testes (41 + 96 + 19)
+./executar.sh acordar       # acorda o servidor do Render
+./executar.sh jogo          # abre o jogo conectado ao Render
 ```
 
-No Git Bash, use `./gradlew` em vez de `.\gradlew.bat`. Na primeira execução, o wrapper baixa o Gradle 8.7 e as bibliotecas, então leva alguns minutos.
+| Comando | O que faz |
+|---|---|
+| `./executar.sh jogo` | jogo no PC, conectado ao Render |
+| `./executar.sh jogo local` | jogo conectado ao servidor do próprio computador |
+| `./executar.sh jogo-toque` | jogo com os botões de toque do celular (para mostrar no PC) |
+| `./executar.sh console` | versão de console (Fase 2) |
+| `./executar.sh servidor` | servidor neste computador, aceitando conexões da rede (mostra o IP para o celular) |
+| `./executar.sh acordar` | acorda o Render e espera responder `UP` |
+| `./executar.sh testes` | roda todos os testes e mostra o total |
+| `./executar.sh apk` / `instalar-apk` | gera o APK / instala no celular conectado por cabo |
+
+### Comandos manuais
+
+Se a máquina tiver um Java mais novo como padrão, aponte para o 21 antes (o nome da pasta aparece em `ls /usr/lib/jvm`):
+
+```bash
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk     # Fedora com Temurin: /usr/lib/jvm/temurin-21-jdk
+export PATH="$JAVA_HOME/bin:$PATH"
+```
+
+```bash
+# Jogo no PC (outro servidor: troque o endereço)
+cd jogo/cliente
+./gradlew :lwjgl3:run -Dmissaomarte.servidor=https://missao-marte-servidor-x7yv.onrender.com
+
+# Servidor no próprio computador (outro terminal)
+cd jogo/servidor
+SERVER_ADDRESS=0.0.0.0 ./gradlew bootRun
+
+# Testes
+cd fases/fase-02-gradle && ./gradlew test
+cd jogo/cliente && ./gradlew test
+cd jogo/servidor && ./gradlew test
+
+# Versões anteriores
+cd fases/fase-02-gradle && ./gradlew run --console=plain      # console com Gradle
+cd fases/fase-0-original && javac -encoding UTF-8 -d out src/exercicio10/*.java && java -cp out exercicio10.Main
+```
+
+## Como executar no Windows
+
+### Jeito rápido: script `executar.ps1`
+
+No PowerShell (normal, não precisa de administrador):
+
+```powershell
+git clone -c core.autocrlf=false https://github.com/andersonolv231/Trabalho_Final_Arquiterura_Sis.git
+cd Trabalho_Final_Arquiterura_Sis
+
+powershell -ExecutionPolicy Bypass -File .\executar.ps1 preparar
+powershell -ExecutionPolicy Bypass -File .\executar.ps1 acordar
+powershell -ExecutionPolicy Bypass -File .\executar.ps1 jogo
+```
+
+Os comandos são os mesmos do Linux (`jogo local`, `jogo-toque`, `console`, `servidor`, `testes`, `apk`, `instalar-apk`). Evite clonar dentro do OneDrive: a sincronização das pastas `.git` e `build` costuma travar o Gradle.
+
+### Comandos manuais
+
+```powershell
+# Jogo no PC (as aspas evitam que o PowerShell quebre o -D no ponto)
+cd jogo\cliente
+.\gradlew.bat :lwjgl3:run "-Dmissaomarte.servidor=https://missao-marte-servidor-x7yv.onrender.com"
+
+# Servidor no próprio computador (outro terminal)
+cd jogo\servidor
+$env:SERVER_ADDRESS = "0.0.0.0"; .\gradlew.bat bootRun
+
+# Testes
+cd fases\fase-02-gradle; .\gradlew.bat test
+cd jogo\cliente; .\gradlew.bat test
+cd jogo\servidor; .\gradlew.bat test
+```
+
+Se aparecer `Unsupported class file major version`, defina o JDK 21 antes: `$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21..."` (complete com o nome da pasta).
+
+## Como jogar
+
+| Tela | PC | Celular |
+|---|---|---|
+| Menu | número da opção ou clique | toque |
+| Nova partida | digite o nome; ←/→ dificuldade; ↑/↓ mapa; TAB modo; ENTER começa | **Editar**, `< >`, `- +`, **Alternar modo**, **Iniciar missão** |
+| Partida | WASD ou setas movem; C ou espaço embarca; Q aborta; M som | direcional `^ v < >`, **Embarcar**, **Abortar** (pede confirmação) |
+| Conta | **Entrar ou criar conta**; F2 alterna entre entrar e criar | toque em **Usuário**, **Senha** e **Alternar** |
+
+Objetivo: pegar todos os passageiros (cada movimento gasta 1 ponto de combustível; asteroides e inimigos tiram vida) e voltar à plataforma `L`. No modo **Expedição**, as células laranja `F` devolvem 6 de combustível. Sem conta, o ranking é local; com conta, as partidas vão para o ranking global e o histórico.
 
 ## Como jogar no celular (Android)
 
-Resumo (o passo a passo completo, com Windows e Linux, está no **[tutorial](docs/TUTORIAL.md#4-app-no-celular-android)**):
+1. **Gerar o APK** (precisa do Android SDK, veja o [tutorial, seção 4.1](docs/TUTORIAL.md#41-instalar-o-android-sdk-no-computador)): `./executar.sh apk` (Linux) ou `executar.ps1 apk` (Windows). O arquivo sai em `jogo/cliente/android/build/outputs/apk/debug/android-debug.apk`.
+2. **Instalar:** com a depuração USB ligada e o cabo conectado, `./executar.sh instalar-apk`. Sem cabo, mande o APK para o celular e abra o arquivo.
+3. **Conectar ao servidor:** no app, menu **Servidor**, digite `https://missao-marte-servidor-x7yv.onrender.com` e toque em **Salvar e testar**. Funciona em qualquer rede, inclusive nos dados móveis.
 
-1. Instale o Android SDK (Android Studio ou *command line tools*) e crie `jogo/cliente/local.properties` com `sdk.dir=...`.
-2. Gere o APK: `cd jogo\cliente` e `.\gradlew.bat :android:assembleDebug` (sai em `android/build/outputs/apk/debug/android-debug.apk`).
-3. Instale no celular: ligue a depuração USB e rode `adb install -r android/build/outputs/apk/debug/android-debug.apk`, ou envie o APK para o celular e abra o arquivo.
-4. Para usar o servidor, suba-o com `SERVER_ADDRESS=0.0.0.0` e, no app, menu **Servidor**, informe `http://IP_DO_COMPUTADOR:8080`. Se a rede isolar os aparelhos, use o roteador do celular ou o cabo (`adb reverse tcp:8080 tcp:8080` e `http://localhost:8080`).
+Para usar o servidor do próprio computador em vez do Render, veja o [tutorial, seção 4.4](docs/TUTORIAL.md#44-conectar-o-celular-ao-servidor) (mesma rede Wi-Fi, roteador do celular ou cabo com `adb reverse`). Sem servidor, o app funciona no modo convidado, com ranking local.
 
-Sem servidor, o app funciona no modo convidado, com ranking local.
+Passo a passo completo, com problemas comuns: **[docs/TUTORIAL.md](docs/TUTORIAL.md)**.
 
 ## Documentação
 
@@ -82,3 +169,4 @@ Sem servidor, o app funciona no modo convidado, com ranking local.
 | [docs/kanban/](docs/kanban/) | Backlog de issues pronto para importar no GitHub Project |
 | [CLAUDE.md](CLAUDE.md) | Regras do projeto para quem usa IA (Claude, Copilot etc.) |
 | [docs/RETROSPECTIVA.md](docs/RETROSPECTIVA.md) | Modelo da retrospectiva da Sprint 5 |
+| [docs/apresentacao/](docs/apresentacao/) | Slides da apresentação final (PowerPoint e PDF) |
