@@ -169,3 +169,4 @@ Passo a passo completo, com problemas comuns: **[docs/TUTORIAL.md](docs/TUTORIAL
 | [docs/kanban/](docs/kanban/) | Backlog de issues pronto para importar no GitHub Project |
 | [CLAUDE.md](CLAUDE.md) | Regras do projeto para quem usa IA (Claude, Copilot etc.) |
 | [docs/RETROSPECTIVA.md](docs/RETROSPECTIVA.md) | Modelo da retrospectiva da Sprint 5 |
+| [docs/apresentacao/](docs/apresentacao/) | Slides da apresentação final (PowerPoint e PDF) |
